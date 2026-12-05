@@ -33,7 +33,7 @@ def classificar_imc(imc, verificar_risco=True):
 
 def calcular_imc_medio(lista_imcs):
     if not lista_imcs:
-        return 0
+        return 0.0
 
     sum_icm = 0
     for icm in lista_imcs:
@@ -69,6 +69,28 @@ def contar_classificacoes(lista_imcs):
             over_high += 1
     return low, medium, high, over_high
 
+imcs_manha = [22.9, 32.9, 19.5, 27.3, 24.0, 35.1, 21.0]
+
+
+def verificar_pressao(sistolica, diastolica):
+    if sistolica >= 180 or diastolica >= 120:
+        return "Crise Hipertensiva 🚨"
+    elif sistolica >= 140 or diastolica >= 90:
+        return "Hipertensão ⛔"
+    elif sistolica >= 130 or diastolica >= 80:
+        return "Pressão Elevada"
+    else:
+        return "Normal ✅"
+
+
+def definir_prioridade(classif_imc, classif_pressao):
+    if "🚨" in classif_pressao:
+        return "URGENTE 🚨"
+    elif "❌" in classif_imc or "⛔" in classif_pressao:
+        return "Prioritário ⚠️"
+    else:
+        return "Normal"
+
 def emitir_ficha(nome, idade, peso, altura):
     imc = calcular_imc(peso, altura)
     classificacao, alerta = classificar_imc(imc)
@@ -91,26 +113,66 @@ emitir_ficha("João Pedro", 45, 95, 1.70)
 
 def relatorio_diario_clinica(nome_unidade, lista_imcs):
     print("==================================")
-    print("  RELATÓRIO — TURNO:", nome_unidade  )
+    print("  RELATÓRIO — TURNO:", nome_unidade.upper())
     print("==================================")
 
     if len(lista_imcs) == 0:
-        print("Nenhum paciente registrado até o momento")
-    avarage = calcular_imc(lista_imcs)
-    low, medium, high, over_high = contar_classificacoes(lista_imcs)
-    total = len(lista_imcs)
-
-    print(" Pacientes triados :", total)
-    print(" IMC médio         :", avarage)
-    print("----------------------------------")
-    print(" Abaixo do peso    :", low)
-    print(" Peso normal       :", medium)
-    print(" Sobrepeso         :", high)
-    print(" Obesidade         :", over_high)
+        print("Nenhum paciente triado ainda.")
+    else:
+        avarage = calcular_imc_medio(lista_imcs)
+        low, medium, high, over_high = contar_classificacoes(lista_imcs)
+        total = len(lista_imcs)
+        
+        print(" Pacientes triados :", total)
+        print(" IMC médio         :", avarage)
+        print("----------------------------------")
+        print(" Abaixo do peso    :", low)
+        print(" Peso normal       :", medium)
+        print(" Sobrepeso         :", high)
+        print(" Obesidade         :", over_high)
     print("==================================")
 
 
-imcs_manha = [22.9, 32.9, 19.5, 27.3, 24.0, 35.1, 21.0]
+
+def emitir_ficha_completa(nome, idade, peso, altura, sistolica, diastolica):
+    imc = calcular_imc(peso, altura)
+    classificacao, alerta = classificar_imc(imc)
+    pressao = verificar_pressao(sistolica, diastolica)
+    prioridade = definir_prioridade(classificacao, pressao)
+
+    print("====================================")
+    print("  🏥 CLÍNICA VIDA+ — FICHA COMPLETA")
+    print("====================================")
+    print(f"Paciente   : {nome}")
+    print(f"Idade      : {idade} anos")
+    print(f"IMC        : {imc} — {classificacao}")
+    if alerta != "":
+        print(f"Alerta IMC : {alerta}")
+    print(f"Pressão    : {sistolica}/{diastolica} mmHg — {pressao}")
+    print("------------------------------------")
+    print(f"PRIORIDADE : {prioridade}")
+    print("====================================")
+
+
+emitir_ficha_completa(
+    nome="Carlos Andrade",
+    idade=58,
+    peso=95,
+    altura=1.70,
+    sistolica=185,
+    diastolica=110
+)
+print()
+emitir_ficha_completa(
+    nome="Beatriz Lima",
+    idade=29,
+    peso=60,
+    altura=1.65,
+    sistolica=118,
+    diastolica=76
+)
+
+
 relatorio_diario_clinica("Manhã", imcs_manha)
 
 print()
