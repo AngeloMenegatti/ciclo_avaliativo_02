@@ -1,3 +1,4 @@
+#Nota do Dev: Para a avaliação a versão final é a "requisito 5", Essa vesão não é o que foi solicitada 100%, fiz puramente por perfecionsmo.
 def calcular_imc(peso, altura):
     if peso <= 0 or altura <= 0:
         return -1.0
@@ -69,7 +70,7 @@ def contar_classificacoes(lista_imcs):
             over_high += 1
     return low, medium, high, over_high
 
-imcs_manha = [22.9, 32.9, 19.5, 27.3, 24.0, 35.1, 21.0]
+imcs_manha = [22.0, 32.9, 26.1, 17.3, 26.6, 35.9, 20.5]
 
 
 def verificar_pressao(sistolica, diastolica):
@@ -103,13 +104,18 @@ def emitir_ficha(nome, idade, peso, altura):
             Peso/Alt : {peso} kg / {altura} m
             ------------------------------------
             IMC      : {imc}
-            Classificação: {classificacao} {alerta}
+            Classificação: {classificacao} | {alerta}
             ====================================
             """
     print(ficha)
 
-emitir_ficha("Maria Souza", 34, 70, 1.75)
-emitir_ficha("João Pedro", 45, 95, 1.70)
+emitir_ficha("Beatriz Lima", 29, 60, 1.65)
+emitir_ficha("Carlos Andrade", 58, 95, 1.70)
+emitir_ficha("Pedro Alves", 50, 80, 1.75)
+emitir_ficha("Ana Costa", 40, 50, 1.70)
+emitir_ficha("Juliana Rocha", 35, 68, 1.60)
+emitir_ficha("Marcos Teixeira", 47, 110, 1.75)
+emitir_ficha("Lucas Mendes", 22, 65, 1.78)
 
 def relatorio_diario_clinica(nome_unidade, lista_imcs):
     print("==================================")
@@ -134,43 +140,55 @@ def relatorio_diario_clinica(nome_unidade, lista_imcs):
 
 
 
-def emitir_ficha_completa(nome, idade, peso, altura, sistolica, diastolica):
+def montar_ficha_completa(nome, idade, peso, altura, sistolica, diastolica):
     imc = calcular_imc(peso, altura)
     classificacao, alerta = classificar_imc(imc)
     pressao = verificar_pressao(sistolica, diastolica)
     prioridade = definir_prioridade(classificacao, pressao)
 
-    print("====================================")
-    print("  🏥 CLÍNICA VIDA+ — FICHA COMPLETA")
-    print("====================================")
-    print(f"Paciente   : {nome}")
-    print(f"Idade      : {idade} anos")
-    print(f"IMC        : {imc} — {classificacao}")
+    ficha = "====================================\n"
+    ficha += "  🏥 CLÍNICA VIDA+ — FICHA COMPLETA\n"
+    ficha += "====================================\n"
+    ficha += f"Paciente   : {nome}\n"
+    ficha += f"Idade      : {idade} anos\n"
+    ficha += f"IMC        : {imc} — {classificacao}\n"
     if alerta != "":
-        print(f"Alerta IMC : {alerta}")
-    print(f"Pressão    : {sistolica}/{diastolica} mmHg — {pressao}")
-    print("------------------------------------")
-    print(f"PRIORIDADE : {prioridade}")
-    print("====================================")
+        ficha += f"Alerta IMC : {alerta}\n"
+    ficha += f"Pressão    : {sistolica}/{diastolica} mmHg — {pressao}\n"
+    ficha += "------------------------------------\n"
+    ficha += f"PRIORIDADE : {prioridade}\n"
+    ficha += "===================================="
+    return ficha
 
 
-emitir_ficha_completa(
-    nome="Carlos Andrade",
-    idade=58,
-    peso=95,
-    altura=1.70,
-    sistolica=185,
-    diastolica=110
-)
-print()
-emitir_ficha_completa(
-    nome="Beatriz Lima",
-    idade=29,
-    peso=60,
-    altura=1.65,
-    sistolica=118,
-    diastolica=76
-)
+def emitir_todas_as_fichas_completas():
+    fichas = []
+    fichas += [montar_ficha_completa("Beatriz Lima", 29, 60, 1.65, 118, 76)]
+    fichas += [montar_ficha_completa("Carlos Andrade", 58, 95, 1.70, 185, 110)]
+    fichas += [montar_ficha_completa("Pedro Alves", 50, 80, 1.75, 150, 85)]
+    fichas += [montar_ficha_completa("Ana Costa", 40, 50, 1.70, 135, 70)]
+    fichas += [montar_ficha_completa("Juliana Rocha", 35, 68, 1.60, 125, 78)]
+    fichas += [montar_ficha_completa("Marcos Teixeira", 47, 110, 1.75, 138, 88)]
+    fichas += [montar_ficha_completa("Lucas Mendes", 22, 65, 1.78, 110, 70)]
+    return fichas
+
+
+todas = emitir_todas_as_fichas_completas()
+
+for ficha in todas:
+    if "PRIORIDADE : URGENTE" in ficha:
+        print(ficha)
+        print()
+
+for ficha in todas:
+    if "PRIORIDADE : Prioritário" in ficha:
+        print(ficha)
+        print()
+
+for ficha in todas:
+    if "PRIORIDADE : Normal" in ficha:
+        print(ficha)
+        print()
 
 
 relatorio_diario_clinica("Manhã", imcs_manha)
